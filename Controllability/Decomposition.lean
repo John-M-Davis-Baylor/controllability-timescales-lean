@@ -69,6 +69,24 @@ theorem mulVec_mem_reachable {A : Matrix n n K} {B : Matrix n m K} {w : n → K}
     rw [Matrix.vecMul_vecMul, ← Matrix.mul_assoc, ← pow_succ']
     exact orthogonal_reachable_iff.1 hx (k + 1)
 
+/-- In block form, `P⁻¹ A^k B = [Â₁₁^k B̂₁₁; 0]`. -/
+theorem conj_pow_mul {q r : Type*} [Fintype q] [Fintype r] [DecidableEq q] [DecidableEq r]
+    {A : Matrix n n K} {B : Matrix n m K} {P : Matrix n (q ⊕ r) K} {P' : Matrix (q ⊕ r) n K}
+    {A₁₁ : Matrix q q K} {A₁₂ : Matrix q r K} {A₂₂ : Matrix r r K} {B₁₁ : Matrix q m K}
+    (h1 : P * P' = 1) (hA : P' * A * P = Matrix.fromBlocks A₁₁ A₁₂ 0 A₂₂)
+    (hB : P' * B = Matrix.fromRows B₁₁ 0) (k : ℕ) :
+    P' * (A ^ k * B) = Matrix.fromRows (A₁₁ ^ k * B₁₁) 0 := by
+  induction k with
+  | zero => simpa using hB
+  | succ k ih =>
+    have : P' * (A ^ (k + 1) * B) = P' * A * P * (P' * (A ^ k * B)) := by
+      rw [pow_succ']
+      calc P' * (A * A ^ k * B) = P' * A * (P * P') * (A ^ k * B) := by
+            rw [h1, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+        _ = _ := by simp only [Matrix.mul_assoc]
+    rw [this, ih, hA, Matrix.fromBlocks_mul_fromRows]
+    simp [pow_succ', Matrix.mul_assoc]
+
 /-- **Theorem 2.9.** If the controllability matrix has rank `q`, there is an invertible `P` with
 `P⁻¹AP = [Â₁₁, Â₁₂; 0, Â₂₂]`, `P⁻¹B = [B̂₁₁; 0]`, and `[B̂₁₁, Â₁₁B̂₁₁, …, Â₁₁^{q-1}B̂₁₁]` has
 rank `q`. -/
@@ -143,18 +161,7 @@ theorem theorem_2_9 (A : Matrix n n K) (B : Matrix n m K) {q : ℕ}
     ext i j; exact hB i j
   refine ⟨finrank K W, P, P', F.toBlocks₁₁, F.toBlocks₁₂, F.toBlocks₂₂, G.toRows₁, hcard, h1, h2,
     hF, hG, ?_⟩
-  have hpow : ∀ k, P' * (A ^ k * B) = Matrix.fromRows (F.toBlocks₁₁ ^ k * G.toRows₁) 0 := by
-    intro k
-    induction k with
-    | zero => simpa using hG
-    | succ k ih =>
-      have : P' * (A ^ (k + 1) * B) = F * (P' * (A ^ k * B)) := by
-        rw [pow_succ']
-        calc P' * (A * A ^ k * B) = P' * A * (P * P') * (A ^ k * B) := by
-              rw [h1, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-          _ = _ := by simp only [F, Matrix.mul_assoc]
-      rw [this, ih, hF, Matrix.fromBlocks_mul_fromRows]
-      simp [pow_succ', Matrix.mul_assoc]
+  have hpow := conj_pow_mul (A := A) (B := B) h1 hF hG
   have hrk : (ctrlMatrix F.toBlocks₁₁ G.toRows₁).rank = Fintype.card (Fin q) := by
     rw [rank_ctrlMatrix_iff]
     intro x hx

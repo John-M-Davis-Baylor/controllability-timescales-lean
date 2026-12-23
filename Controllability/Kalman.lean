@@ -58,7 +58,7 @@ theorem degree_modByMonic_charpoly_lt (A : Matrix n n 𝕂) (f : 𝕂[X]) :
   rw [← Matrix.charpoly_degree_eq_dim A]
   exact degree_modByMonic_lt _ (Matrix.charpoly_monic A)
 
-theorem eq_sum_fin_of_degree_lt {N : ℕ} {f : 𝕂[X]} (h : f.degree < (N : ℕ)) :
+theorem eq_sum_fin_of_degree_lt {N : ℕ} {K : Type*} [Field K] {f : K[X]} (h : f.degree < (N : ℕ)) :
     f = ∑ i : Fin N, Polynomial.C (f.coeff i) * X ^ (i : ℕ) := by
   ext k
   simp only [finsetSum_coeff, coeff_C_mul, coeff_X_pow]
