@@ -47,13 +47,13 @@ variable {T : TimeScale}
 
 /-- **Definition 2.1.** The system `x^Δ = A(t) x + B(t) u` is controllable on `[t₀, t_f]` if every
 initial state can be driven to every final state by an rd-continuous input. -/
-def Controllable [DecidableEq n] (T : TimeScale) (A : ℝ → Matrix n n 𝕂) (B : ℝ → Matrix n m 𝕂) (t₀ tf : ℝ) : Prop :=
+def Controllable (T : TimeScale) (A : ℝ → Matrix n n 𝕂) (B : ℝ → Matrix n m 𝕂) (t₀ tf : ℝ) : Prop :=
   ∀ x₀ xf : n → 𝕂, ∃ u : ℝ → m → 𝕂, T.IsRdContinuous u ∧
     ∃ x : ℝ → n → 𝕂, IsVSolution T A (fun t ↦ B t *ᵥ u t) x ∧ x t₀ = x₀ ∧ x tf = xf
 
 /-- **Definition 3.1.** The system `x^Δ = A(t) x`, `y = C(t) x` is observable on `[t₀, t_f]` if the
 response on `[t₀, t_f)` determines the initial state. -/
-def Observable [DecidableEq n] (T : TimeScale) (A : ℝ → Matrix n n 𝕂) (C : ℝ → Matrix p n 𝕂) (t₀ tf : ℝ) : Prop :=
+def Observable (T : TimeScale) (A : ℝ → Matrix n n 𝕂) (C : ℝ → Matrix p n 𝕂) (t₀ tf : ℝ) : Prop :=
   ∀ x z : ℝ → n → 𝕂, IsVSolution T A 0 x → IsVSolution T A 0 z →
     (∀ t ∈ T, t₀ ≤ t → t < tf → C t *ᵥ x t = C t *ᵥ z t) → x t₀ = z t₀
 
@@ -100,7 +100,8 @@ theorem eq_zero_of_deltaIntegral_eq_zero {f : ℝ → ℝ} (hf : T.IsRdContinuou
     linarith [hnn ha hs has, hnn hs hb hsb]
   intro t ht hat htb
   exact deriv_eq_zero_of_eqOn (T.hasDeltaDerivAt_deltaIntegral hf ha ht) ht hb htb
-    (hz t ht hat htb.le) (hz _ (T.sigma_mem ht) (hat.trans (T.le_sigma t)) (T.sigma_le_of_lt hb htb))
+    (hz t ht hat htb.le)
+      (hz _ (T.sigma_mem ht) (hat.trans (T.le_sigma t)) (T.sigma_le_of_lt hb htb))
     (fun s hs hts hsb ↦ hz s hs (hat.trans hts.le) hsb.le)
 
 /-- `σ^k` is monotone on `T`. -/
@@ -265,7 +266,8 @@ noncomputable def gram (T : TimeScale) (W : ℝ → Matrix p n 𝕂) (a b : ℝ)
   mIntegral T (fun t ↦ (W t)ᴴ * W t) a b
 
 theorem deltaIntegral_re {f : ℝ → 𝕂} (hf : T.IsRdContinuous f) {a b : ℝ} (ha : a ∈ T)
-    (hb : b ∈ T) : RCLike.re (T.deltaIntegral f a b) = T.deltaIntegral (fun t ↦ RCLike.re (f t)) a b := by
+    (hb : b ∈ T) :
+    RCLike.re (T.deltaIntegral f a b) = T.deltaIntegral (fun t ↦ RCLike.re (f t)) a b := by
   have h := fun {t : ℝ} (ht : t ∈ T) ↦ T.hasDeltaDerivAt_deltaIntegral hf ha ht
   have := T.deltaIntegral_eq_sub_of_hasDeltaDerivAt
     (F := fun s ↦ RCLike.re (T.deltaIntegral f a s)) (hf.comp_continuous RCLike.continuous_re)

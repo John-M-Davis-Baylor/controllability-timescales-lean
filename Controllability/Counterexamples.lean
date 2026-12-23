@@ -233,7 +233,8 @@ has no time invariant realization by a regressive system. -/
 theorem theorem_4_5_false : ∃ G : Matrix (Fin 1) (Fin 1) (RatFunc ℝ),
     (∀ i j, StrictlyProper (G i j)) ∧
       ¬∃ (N : ℕ) (C : Matrix (Fin 1) (Fin N) ℝ) (A : Matrix (Fin N) (Fin N) ℝ)
-        (B : Matrix (Fin N) (Fin 1) ℝ), IsMRegressive integers (fun _ ↦ A) ∧ transfer C A B = G := by
+        (B : Matrix (Fin N) (Fin 1) ℝ),
+        IsMRegressive integers (fun _ ↦ A) ∧ transfer C A B = G := by
   let G := transfer (1 : Matrix (Fin 1) (Fin 1) ℝ) (-1) (1 : Matrix (Fin 1) (Fin 1) ℝ)
   have hG : G 0 0 = (RatFunc.X + 1)⁻¹ := by
     have h1 : (pencil (-1 : Matrix (Fin 1) (Fin 1) ℝ)) = (RatFunc.X + 1 : RatFunc ℝ) • 1 := by

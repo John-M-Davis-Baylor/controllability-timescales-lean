@@ -12,14 +12,14 @@ import Controllability.ShiftBIBO
 * `Controllability.Counterexamples.theorem_5_4_false`: a time scale with graininess `1` or `2` where
   `-3/2 ∈ S(T)`, but `x^Δ = -(3/2) x` is not uniformly exponentially stable.
 * `Controllability.Counterexamples.theorem_5_2_false`, `theorem_5_13_false`: on the same time scale,
-  `∫_0^∞ ‖e_A(t, 0)‖ Δt < ∞` does not give uniform exponential stability, so in Theorem 5.2 the bound
-  must be uniform in `t₀`, and in Theorem 5.13 BIBO stability must be the uniform notion of
+  `∫_0^∞ ‖e_A(t, 0)‖ Δt < ∞` does not give uniform exponential stability, so in Theorem 5.2 the
+  bound must be uniform in `t₀`, and in Theorem 5.13 BIBO stability must be the uniform notion of
   Definition 5.5.
 
-The time scale is `T = {p_0 < p_1 < …}` with `p_0 = 0` and steps `p_{n+1} - p_n ∈ {1, 2}`. A step `n`
-is *long* if `n = s² + a` with `0 ≤ a ≤ 2s` and `2a < s`. For `λ = -3/2`, the factor `1 + μ λ` is
-`-1/2` for a short step and `-2` for a long step. The long steps come in arbitrarily long runs, which
-excludes uniform exponential stability, but they make up only about a quarter of all steps.
+The time scale is `T = {p_0 < p_1 < …}` with `p_0 = 0` and steps `p_{n+1} - p_n ∈ {1, 2}`. A step
+`n` is *long* if `n = s² + a` with `0 ≤ a ≤ 2s` and `2a < s`. For `λ = -3/2`, the factor `1 + μ λ`
+is `-1/2` for a short step and `-2` for a long step. The long steps come in arbitrarily long runs,
+which excludes uniform exponential stability, but they make up only about a quarter of all steps.
 -/
 
 open Set Filter Topology Matrix TimeScale TimeScale.Systems

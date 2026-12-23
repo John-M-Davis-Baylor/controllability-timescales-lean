@@ -1,0 +1,431 @@
+\chapter{Conventions}
+
+This blueprint follows the Lean 4 formalization of J.~M.~Davis, I.~A.~Gravagne, B.~J.~Jackson and
+R.~J.~Marks~II, \emph{Controllability, observability, realizability, and stability of dynamic linear
+systems}, \emph{Electronic Journal of Differential Equations} \textbf{2009} (2009), No.~37, 1--32,
+built on \texttt{timescales-lean/TimeScales} (\texttt{v0.5.0}). Where a printed statement fails, the
+Lean theorem states the corrected version.
+
+We consider
+\[ x^\Delta=A(t)x+B(t)u,\qquad y=C(t)x \]
+on a time scale $\T$, where $A$ is $n\times n$, $B$ is $n\times m$, $C$ is $p\times n$, all with
+rd-continuous real or complex entries, and $A$ is regressive. The transition matrix is
+$\Phi_A(t,s)$, and $\Phi_A(t,s)=e_A(t,s)$. Inputs are rd-continuous. An interval $[t_0,t_f]$ has end
+points in $\T$.
+
+\chapter{Controllability and observability}
+
+\section{Gramians}
+
+\begin{definition}[Definitions 2.1 and 3.1]
+\label{def:ctrl}
+\lean{Controllability.Controllable, Controllability.Observable}
+\leanok
+The system is \emph{controllable} on $[t_0,t_f]$ if every initial state can be driven to every final state at $t_f$ by some input. It is \emph{observable} on $[t_0,t_f]$ if the output of the unforced system on $[t_0,t_f)$ determines $x(t_0)$.
+\end{definition}
+
+\begin{definition}[Gramians]
+\label{def:gram}
+\lean{Controllability.ctrlGramian, Controllability.obsGramian}
+\leanok
+$\mathcal G_C(t_0,t_f)=\int_{t_0}^{t_f}\Phi_A(t_0,\sigma(t))B(t)B(t)^*\Phi_A(t_0,\sigma(t))^*\,\Delta t$ and $\mathcal G_O(t_0,t_f)=\int_{t_0}^{t_f}\Phi_A(t,t_0)^*C(t)^*C(t)\Phi_A(t,t_0)\,\Delta t$.
+\end{definition}
+
+\begin{theorem}[Theorems 2.2 and 3.2]
+\label{thm:gram}
+\lean{Controllability.theorem_2_2, Controllability.theorem_3_2, Controllability.ctrlGramian_posDef_iff, Controllability.obsGramian_posDef_iff}
+\uses{def:ctrl, def:gram}
+\leanok
+For $t_0\le t_f$, the system is controllable on $[t_0,t_f]$ iff $\mathcal G_C(t_0,t_f)$ is invertible, and observable iff $\mathcal G_O(t_0,t_f)$ is invertible. The Gramians are positive semidefinite, and positive definite exactly in these cases.
+\end{theorem}
+\begin{proof}
+\leanok
+A vector $x$ is in the kernel of a Gramian $\int W^*W\,\Delta t$ iff $W(t)x=0$ for all $t\in[t_0,t_f)$. If the Gramian is invertible, an explicit input solves the control problem. If $x\ne0$ is in the kernel, then the final states reached from $0$ are orthogonal to a nonzero vector.
+\end{proof}
+
+\section{Time varying rank conditions}
+
+\begin{definition}[Definitions 2.3 and 3.3]
+\label{def:seq}
+\lean{Controllability.ctrlSeq, Controllability.obsSeq}
+\leanok
+The matrices $K_j(t)$ and $L_j(t)$ are defined by the recursions of the paper from $K_0=B$ and $L_0=C$.
+\end{definition}
+
+\begin{lemma}[Derivative formulas]
+\label{lem:seq}
+\lean{Controllability.hasMDerivAt_ctrlSeq, Controllability.hasMDerivAt_obsSeq}
+\uses{def:seq}
+\leanok
+If the derivatives exist, then $[\Phi_A(c,\sigma(t))K_j(t)]^\Delta=\Phi_A(c,\sigma(t))K_{j+1}(t)$ and $[L_j(t)\Phi_A(t,c)]^\Delta=L_{j+1}(t)\Phi_A(t,c)$.
+\end{lemma}
+\begin{proof}
+\leanok
+Product rule, and the recursions of the definition.
+\end{proof}
+
+\begin{theorem}[Theorems 2.4 and 3.4, corrected]
+\label{thm:rankvar}
+\lean{Controllability.theorem_2_4, Controllability.theorem_3_4}
+\uses{def:ctrl, def:seq}
+\leanok
+Let $\T$ be unbounded above and let $B$ (resp.\ $C$), $\mu$ and $A$ be $q$ times differentiable. If $\operatorname{rank}[K_0(t_c)\ \cdots\ K_q(t_c)]=n$ for some $t_c\ge t_0$ with $\sigma^q(t_c)<t_f$, then the system is controllable on $[t_0,t_f]$. The same holds for $L_j$ and observability.
+\end{theorem}
+\begin{proof}
+\uses{thm:gram, lem:seq}
+\leanok
+Otherwise there is $x\ne0$ with $x^*\Phi_A(t_0,\sigma(t))B(t)=0$ on $[t_0,t_f)$. Derivatives up to order $q$ of this function vanish at $t_c$, because $\sigma^q(t_c)<t_f$.
+\end{proof}
+
+\section{Time invariant systems}
+
+\begin{theorem}[Theorem 2.5]
+\label{thm:gamma}
+\lean{Controllability.theorem_2_5}
+\leanok
+There are rd-continuous scalar functions $\gamma_0,\dots,\gamma_{n-1}$ with $e_A(t,t_0)=\sum_{i<n}\gamma_i(t)A^i$.
+\end{theorem}
+\begin{proof}
+\leanok
+Take the solution of $\gamma^\Delta=M\gamma$, $\gamma(t_0)=e_0$, where $M$ is the companion matrix of the characteristic polynomial. $M$ is regressive because its eigenvalues are eigenvalues of $A$.
+\end{proof}
+
+\begin{lemma}[Lemma 2.6, corrected]
+\label{lem:span}
+\lean{Controllability.lemma_2_6}
+\leanok
+If $\sigma^{n-1}(t_0)<t_f$, then the vectors $\int_{t_0}^{t_f}e_A(s,t_0)Bu(s)\,\Delta s$ are exactly the column space of $[B\ AB\ \cdots\ A^{n-1}B]$.
+\end{lemma}
+\begin{proof}
+\uses{thm:gamma}
+\leanok
+If $x$ is orthogonal to all these vectors, then $x^*e_A(s,t_0)B=0$ on $[t_0,t_f)$. Differentiate $n-1$ times at $t_0$.
+\end{proof}
+
+\begin{theorem}[Theorems 2.7 and 3.5, corrected]
+\label{thm:kalman}
+\lean{Controllability.theorem_2_7, Controllability.theorem_3_5, Controllability.rank_of_controllable, Controllability.rank_of_observable}
+\uses{def:ctrl}
+\leanok
+If $\sigma^{n-1}(t_0)<t_f$, then the time invariant system is controllable on $[t_0,t_f]$ iff $\operatorname{rank}[B\ AB\ \cdots\ A^{n-1}B]=n$, and observable iff $\operatorname{rank}[C;CA;\cdots;CA^{n-1}]=n$. Necessity of the rank conditions holds on every interval.
+\end{theorem}
+\begin{proof}
+\uses{thm:gram, thm:gamma}
+\leanok
+Necessity: if $x^*A^kB=0$ for all $k$, then $x^*e_A(t,s)B=0$. Sufficiency: differentiate $x^*e_A(t_0,\sigma(t))A^kB=0$ at $t_0,\sigma(t_0),\dots$.
+\end{proof}
+
+\begin{theorem}[Theorems 2.9 and 3.7]
+\label{thm:decomp}
+\lean{Controllability.theorem_2_9, Controllability.theorem_3_7}
+\leanok
+If the controllability matrix has rank $q$, then in suitable coordinates $A=\begin{pmatrix}\hat A_{11}&\hat A_{12}\\0&\hat A_{22}\end{pmatrix}$, $B=\begin{pmatrix}\hat B_{11}\\0\end{pmatrix}$ with $(\hat A_{11},\hat B_{11})$ controllable of size $q$. The dual statement holds for observability.
+\end{theorem}
+\begin{proof}
+\leanok
+Extend a basis of the column space of the controllability matrix, which is invariant under $A$.
+\end{proof}
+
+\begin{theorem}[Theorems 2.10, 2.11, 3.8 and 3.9]
+\label{thm:tests}
+\lean{Controllability.theorem_2_10, Controllability.theorem_2_11, Controllability.theorem_3_8, Controllability.theorem_3_9}
+\leanok
+Let $\sigma^{n-1}(t_0)<t_f$. The system is controllable iff no complex left eigenvector of $A$ is orthogonal to the columns of $B$, and iff $\operatorname{rank}[zI-A\ \ B]=n$ for all $z\in\C$. The dual tests hold for observability.
+\end{theorem}
+\begin{proof}
+\uses{thm:kalman}
+\leanok
+If the rank condition fails, then the space of all $x$ with $x^TA^kB=0$ for all $k$ is nonzero and invariant, so it contains an eigenvector.
+\end{proof}
+
+\begin{proposition}[The conditions on the intervals are needed]
+\label{cex:rank}
+\lean{Controllability.Counterexamples.theorem_2_4_false, Controllability.Counterexamples.theorem_2_7_false, Controllability.Counterexamples.theorem_3_4_false, Controllability.Counterexamples.theorem_3_5_false}
+\uses{def:ctrl, def:seq}
+\leanok
+On $\mathbb Z$, the rank conditions of Theorems 2.4, 2.7, 3.4 and 3.5 hold for $A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$, $B=\begin{pmatrix}0\\1\end{pmatrix}$, $C=(1\ \ 0)$ and $t_c=0$, but the system is neither controllable nor observable on $[0,1]$.
+\end{proposition}
+\begin{proof}
+\leanok
+In one step from $0$ only multiples of $B$ are reached, and only $y(0)$ is observed.
+\end{proof}
+
+\chapter{Realizability}
+
+\begin{definition}[Definition 4.1]
+\label{def:real}
+\lean{Controllability.IsRealization, Controllability.IsMinimalRealization}
+\leanok
+$(A,B,C)$ is a realization of the weighting pattern $G$ if $G(t,\sigma(s))=C(t)\Phi_A(t,\sigma(s))B(s)$. It is minimal if no realization has a smaller dimension.
+\end{definition}
+
+\begin{theorem}[Theorem 4.2, corrected]
+\label{thm:factor}
+\lean{Controllability.theorem_4_2}
+\uses{def:real}
+\leanok
+$G$ has a realization of dimension $n$ iff $G(t,\sigma(s))=H(t)F(s)$ with rd-continuous $H$ ($p\times n$) and $F$ ($n\times m$).
+\end{theorem}
+\begin{proof}
+\leanok
+Split $\Phi_A(t,\sigma(s))=\Phi_A(t,c)\Phi_A(c,\sigma(s))$. Conversely take $A=0$, $B=F$, $C=H$.
+\end{proof}
+
+\begin{theorem}[Theorem 4.4]
+\label{thm:min}
+\lean{Controllability.theorem_4_4}
+\uses{def:ctrl, def:real}
+\leanok
+Let $\T$ be unbounded above. A realization is minimal iff it is controllable and observable on some common interval $[t_0,t_f]$, $t_0<t_f$.
+\end{theorem}
+\begin{proof}
+\uses{thm:gram, thm:factor}
+\leanok
+If two factorizations agree, multiply by the kernels and integrate in both variables. The Gramians of the first one factor through the smaller dimension. Conversely, if no interval works, the kernels have a common nonzero annihilator, and one dimension can be removed.
+\end{proof}
+
+\begin{definition}[Transfer function]
+\label{def:transfer}
+\lean{Controllability.transfer, Controllability.StrictlyProper}
+\leanok
+$G(z)=C(zI-A)^{-1}B$, a matrix of rational functions. A rational function is strictly proper if its numerator has smaller degree than its denominator.
+\end{definition}
+
+\begin{theorem}[Theorem 4.5, corrected]
+\label{thm:reallti}
+\lean{Controllability.theorem_4_5}
+\uses{def:transfer}
+\leanok
+A matrix $G(z)$ of rational functions has a regressive time invariant realization on $\T$ iff its entries are strictly proper and $1+\mu(t)z\ne0$ for each pole $z$ and each $t\in\T^\kappa$.
+\end{theorem}
+\begin{proof}
+\leanok
+The block companion realization of a common denominator $d$ has its eigenvalues among the roots of $d$. Conversely, poles are eigenvalues of $A$.
+\end{proof}
+
+\begin{theorem}[Theorem 4.6]
+\label{thm:minlti}
+\lean{Controllability.theorem_4_6, Controllability.isMinimalLTI_iff_rank}
+\uses{def:ctrl, def:transfer}
+\leanok
+Let $\sigma^{n-1}(t_0)<t_f$. A time invariant realization is minimal among the time invariant realizations iff it is controllable and observable on $[t_0,t_f]$.
+\end{theorem}
+\begin{proof}
+\uses{thm:kalman, thm:decomp}
+\leanok
+Realizations of the same $G$ have the same Markov parameters $CA^kB$. If the rank conditions hold, the product of the observability and the controllability matrix has rank $n$. Otherwise pass to the controllable or observable part.
+\end{proof}
+
+\begin{proposition}[Printed forms of Theorems 4.2 and 4.5]
+\label{cex:real}
+\lean{Controllability.Counterexamples.theorem_4_2_false, Controllability.Counterexamples.theorem_4_5_false}
+\uses{def:real, def:transfer}
+\leanok
+On $\{-1\}\cup[0,\infty)$ there is a realizable $G$ without a factorization $H(t)F(\sigma(s))$. On $\mathbb Z$, $1/(z+1)$ has no regressive realization.
+\end{proposition}
+\begin{proof}
+\uses{thm:reallti}
+\leanok
+$\sigma(-1)=\sigma(0)=0$, but $B(-1)\ne B(0)$ is possible. For the second claim use Theorem 4.5.
+\end{proof}
+
+\chapter{Stability}
+
+\section{Exponential stability}
+
+\begin{definition}[Definitions 5.1 and 5.3]
+\label{def:ues}
+\lean{Controllability.IsUES, Controllability.IsUESDaCunha}
+\leanok
+The system is uniformly exponentially stable if $\|\Phi_A(t,t_0)\|\le Ke^{-\alpha(t-t_0)}$ for all $t\ge t_0$, with $K\ge1$, $\alpha>0$ independent of $t_0$. In Definition 5.1 the bound is $\gamma e_{-\lambda}(t,t_0)$ with $\lambda>0$, $-\lambda\in\Reg^+$.
+\end{definition}
+
+\begin{proposition}[The definitions agree]
+\label{prop:ues}
+\lean{Controllability.isUESDaCunha_iff}
+\uses{def:ues}
+\leanok
+If the graininess is bounded, then Definitions 5.1 and 5.3 are equivalent.
+\end{proposition}
+\begin{proof}
+\leanok
+$e_{-\lambda}(t,s)\le e^{-\lambda(t-s)}$ always. If $\mu\le H$, then $e^{-\alpha(t-s)}\le e_{-\lambda}(t,s)$ for $\lambda=(1-e^{-\alpha H})/H$.
+\end{proof}
+
+\begin{theorem}[Theorem 5.2, corrected]
+\label{thm:int}
+\lean{Controllability.theorem_5_2, Controllability.isUES_of_integral_le, Controllability.isUES_of_integral_sigma_le}
+\uses{def:ues}
+\leanok
+Let the graininess be bounded. A time invariant system is uniformly exponentially stable iff $\int_{t_0}^t\|e_A(s,t_0)\|\,\Delta s\le\beta$ for all $t_0\le t$, with $\beta$ independent of $t_0$.
+\end{theorem}
+\begin{proof}
+\uses{prop:ues}
+\leanok
+The bound and $e_A(t,s)=I+\int_s^tAe_A(r,s)\,\Delta r$ give a uniform bound $K$ of $e_A$. Then $(t-s)\|e_A(t,s)\|\le K\beta$, so $\|e_A\|\le\frac12$ after a fixed time, which gives exponential decay.
+\end{proof}
+
+\begin{definition}[Stability regions]
+\label{def:region}
+\lean{Controllability.unifStabSet, Controllability.stabSet}
+\leanok
+Let $r_\lambda(t)=\lim_{s\searrow\mu(t)}\frac{\log|1+s\lambda|}{s}$. The set $S(\T)$ of the paper consists of the regressive $\lambda$ such that the average of $r_\lambda$ over $[t_0,t]$ is eventually at most some $-c<0$, for each $t_0$. In the uniform version there are $c>0$ and $R$ such that the average is at most $-c$ for all $t_0$ and all $t\ge t_0+R$.
+\end{definition}
+
+\begin{theorem}[Theorem 5.4, corrected]
+\label{thm:spec}
+\lean{Controllability.theorem_5_4, Controllability.theorem_5_4_real, Controllability.theorem_5_4_necessity}
+\uses{def:ues, def:region}
+\leanok
+Let the graininess be bounded. The time invariant system is uniformly exponentially stable iff every eigenvalue of $A$ lies in the uniform stability region. In particular, uniform exponential stability implies $\operatorname{spec}(A)\subseteq S(\T)$.
+\end{theorem}
+\begin{proof}
+\uses{thm:bibosame}
+\leanok
+$|e_\lambda(t,s)|=\exp\int_s^tr_\lambda$, so the uniform region describes the stable scalar equations. Necessity uses eigenvectors. For sufficiency let $\chi(z)=\prod(z-\lambda_i)$ and $P_k=\prod_{i\le k}(A-\lambda_i)$. For $x^\Delta=Ax+u$ the functions $P_kx$ satisfy $(P_kx)^\Delta=\lambda_{k+1}P_kx+P_{k+1}x+P_ku$ and $P_nx=0$. By downward induction all $P_kx$ are bounded by the input, and Theorem 5.13 for $B=C=I$ applies.
+\end{proof}
+
+\section{BIBO stability}
+
+\begin{definition}[Definition 5.5]
+\label{def:bibo}
+\lean{Controllability.IsBIBO}
+\leanok
+The system is uniformly BIBO stable if there is $\eta$ with $\sup_{t\ge t_0}\|y(t)\|\le\eta\sup_{t\ge t_0}\|u(t)\|$ for all $t_0$, all inputs, and the zero-state response $y$.
+\end{definition}
+
+\begin{theorem}[Theorem 5.6]
+\label{thm:bibo}
+\lean{Controllability.theorem_5_6}
+\uses{def:bibo}
+\leanok
+The system is uniformly BIBO stable iff there is $\rho$ with $\int_\tau^t\|C(t)\Phi_A(t,\sigma(s))B(s)\|\,\Delta s\le\rho$ for all $\tau\le t$.
+\end{theorem}
+\begin{proof}
+\leanok
+Sufficiency is variation of constants. For necessity test with the rd-continuous inputs $\bar g/(|g|+\varepsilon)$, where $g$ is an entry of the kernel.
+\end{proof}
+
+\begin{theorem}[Theorem 5.7]
+\label{thm:uesbibo}
+\lean{Controllability.theorem_5_7}
+\uses{def:ues, def:bibo}
+\leanok
+Let the graininess, $B$ and $C$ be bounded. If the system is uniformly exponentially stable, then it is uniformly BIBO stable.
+\end{theorem}
+\begin{proof}
+\uses{thm:bibo, prop:ues}
+\leanok
+$\int_\tau^te_{-\lambda}(t,\sigma(s))\,\Delta s\le1/\lambda$.
+\end{proof}
+
+\begin{theorem}[The case $B=C=I$]
+\label{thm:bibosame}
+\lean{Controllability.isUES_iff_isBIBO}
+\uses{def:ues, def:bibo}
+\leanok
+Let $A(t)$ and the graininess be bounded. Then $x^\Delta=A(t)x$ is uniformly exponentially stable iff $x^\Delta=A(t)x+u$, $y=x$, is uniformly BIBO stable.
+\end{theorem}
+\begin{proof}
+\uses{thm:bibo, thm:uesbibo, thm:int}
+\leanok
+By Theorem 5.6 the integrals of the transition matrix in the second variable are bounded.
+\end{proof}
+
+\begin{theorem}[Theorem 5.13, corrected]
+\label{thm:equiv}
+\lean{Controllability.theorem_5_13}
+\uses{def:ctrl, def:ues, def:bibo}
+\leanok
+Let the graininess be bounded. If a time invariant system is controllable and observable on some interval, then it is uniformly BIBO stable iff it is uniformly exponentially stable.
+\end{theorem}
+\begin{proof}
+\uses{thm:kalman, thm:bibosame}
+\leanok
+Let $Y=A+\varepsilon$ with small $\varepsilon>0$ and let $h_j$ be the Horner polynomials of its characteristic polynomial. Then $u_j=Ch_j(Y)x$ satisfies $u_j^\Delta=-\varepsilon u_j+u_{j+1}-c_{j+1}u_0+(\text{input})$ and $u_n=0$, so all $CA^kx$ are bounded by the input. By observability $x$ is. By controllability this extends to all inputs $x^\Delta=Ax+f$.
+\end{proof}
+
+\begin{definition}[Definition 5.11]
+\label{def:shift}
+\lean{Controllability.IsShiftBIBO}
+\leanok
+The response to a two-variable input $w(t,s)$, which stands for the shift $u(t,\sigma(s))$, is $y(t)=\int_0^tCe_A(s,0)Bw(t,s)\,\Delta s$. BIBO stability over all shifts means $\sup\|y\|\le\eta\sup\|w\|$.
+\end{definition}
+
+\begin{theorem}[Theorem 5.12]
+\label{thm:shift}
+\lean{Controllability.theorem_5_12, Controllability.theorem_5_12_sufficiency}
+\uses{def:shift}
+\leanok
+BIBO stability over all shifts holds iff $\int_0^\infty\|Ce_A(t,0)B\|\,\Delta t<\infty$. For an input $u$ whose shift satisfies the convolution identity, the integral bounds the response.
+\end{theorem}
+\begin{proof}
+\uses{thm:bibo}
+\leanok
+As for Theorem 5.6.
+\end{proof}
+
+\begin{theorem}[Theorem 5.15, corrected]
+\label{thm:poles}
+\lean{Controllability.theorem_5_15, Controllability.theorem_5_15_real}
+\uses{def:bibo, def:transfer, def:region}
+\leanok
+Let the graininess be bounded. A time invariant system is uniformly BIBO stable iff all poles of $G(z)=C(zI-A)^{-1}B$ lie in the uniform stability region.
+\end{theorem}
+\begin{proof}
+\uses{thm:spec, thm:equiv, thm:minlti, thm:reallti, thm:uesbibo}
+\leanok
+Systems with the same transfer function have the same zero-state responses. Compare with a minimal realization for necessity, and with the block companion realization, whose eigenvalues are poles of $G$, for sufficiency.
+\end{proof}
+
+\begin{proposition}[Uniformity in $t_0$ is needed]
+\label{cex:stab}
+\lean{Controllability.Counterexamples.theorem_5_4_false, Controllability.Counterexamples.theorem_5_2_false, Controllability.Counterexamples.theorem_5_13_false}
+\uses{def:region, def:ues, def:shift}
+\leanok
+There is a time scale with graininess $1$ or $2$ on which $-\frac32\in S(\T)$ and $\int_0^\infty|e_{-3/2}(t,0)|\,\Delta t<\infty$, but $x^\Delta=-\frac32x$ is not uniformly exponentially stable.
+\end{proposition}
+\begin{proof}
+\uses{thm:spec, thm:shift}
+\leanok
+The factor $|1+\mu\lambda|$ is $\frac12$ for steps of length $1$ and $2$ for steps of length $2$. Number the steps by $n=s^2+a$ with $0\le a\le2s$, and let step $n$ have length $2$ iff $2a<s$. The runs of steps of length $2$ are arbitrarily long, but $|e_\lambda(p_n,0)|\le2^{(13-n)/4}$.
+\end{proof}
+
+\chapter{Examples}
+
+\begin{proposition}[Examples 2.8, 3.6, 4.7 and 5.14]
+\label{ex:main}
+\lean{Controllability.example_2_8, Controllability.example_3_6, Controllability.example_4_7, Controllability.example_5_14}
+\leanok
+Let $A=\begin{pmatrix}-\frac8{45}&\frac1{30}\\-\frac1{45}&-\frac1{10}\end{pmatrix}$, $B=\begin{pmatrix}2\\1\end{pmatrix}$, $C=(3\ \ 4)$. If $\sigma(t_0)<t_f$, the system is controllable and observable on $[t_0,t_f]$. It is a minimal realization of $\frac{9(37+300z)}{5+75z+270z^2}$. If $\mu\le4$, it is uniformly exponentially stable and uniformly BIBO stable.
+\end{proposition}
+\begin{proof}
+\uses{thm:kalman, thm:minlti, thm:spec, thm:equiv}
+\leanok
+The rank conditions are checked directly. The eigenvalues are $-\frac19$ and $-\frac16$.
+\end{proof}
+
+\begin{proposition}[Example 4.3, corrected]
+\label{ex:43}
+\lean{Controllability.example_4_3}
+\uses{def:real, def:ues}
+\leanok
+Let $0\in\T$ be unbounded above with $\mu\le2$. The pattern $e_{-1/4}(t,\sigma(s))$ is realized by $x^\Delta=e_{-1/4}(0,\sigma(t))u$, $y=e_{-1/4}(t,0)x$, which has an unbounded coefficient and is not uniformly exponentially stable, and by $x^\Delta=-\frac14x+u$, $y=x$, which is.
+\end{proposition}
+\begin{proof}
+\uses{thm:factor}
+\leanok
+Direct computation.
+\end{proof}
+
+\begin{proposition}[Example 5.8]
+\label{ex:58}
+\lean{Controllability.example_5_8, Controllability.isUES_of_quadratic}
+\leanok
+Let $0\in\T\subseteq[0,\infty)$ with $\mu\le\frac12$. The system with $A(t)=\begin{pmatrix}-2&1\\-1&-\sin t-2\end{pmatrix}$, $B(t)=(\cos t,\sin t)^T$, $C(t)=(1\ \ e_{-1}(t,0))$ is uniformly exponentially stable and uniformly BIBO stable.
+\end{proposition}
+\begin{proof}
+\uses{thm:uesbibo}
+\leanok
+$V=x^Tx$ satisfies $V^\Delta=x^T(A^T+A+\mu A^TA)x\le-\frac12V$. Then use Theorem 5.7.
+\end{proof}

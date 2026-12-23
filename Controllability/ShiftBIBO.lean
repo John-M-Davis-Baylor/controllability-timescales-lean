@@ -26,7 +26,7 @@ import Controllability.BIBO
 The paper defines the shift `u(t, σ(s))` through the Laplace transform, and in the proof of the
 converse it *prescribes* the values of `u(t, σ(s))`, as the signs of `G_{ij}(s)`. A shift is
 determined by the one-variable function `u`, so its values cannot be prescribed. The argument of the
-paper proves the statement for general two-variable inputs `w(t, s)`, and this is what is formalized.
+paper proves the statement for general two-variable inputs `w(t, s)`, which is formalized here.
 -/
 
 open Set Filter Topology Matrix TimeScale TimeScale.Systems

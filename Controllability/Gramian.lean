@@ -17,8 +17,8 @@ import Controllability.Basic
 
 * `Controllability.theorem_2_2`: controllable iff the controllability Gramian is invertible.
 * `Controllability.theorem_3_2`: observable iff the observability Gramian is invertible.
-* `Controllability.ctrlGramian_posDef_iff`, `Controllability.obsGramian_posDef_iff`: the remarks that
-  the Gramians are positive semidefinite, and positive definite exactly in the good case.
+* `Controllability.ctrlGramian_posDef_iff`, `Controllability.obsGramian_posDef_iff`: the remarks
+  that the Gramians are positive semidefinite, and positive definite exactly in the good case.
 -/
 
 open Set Filter Topology Matrix TimeScale TimeScale.Systems
@@ -44,7 +44,8 @@ theorem _root_.TimeScale.Systems.HasMDerivAt.mulVec_const {F : ℝ → Matrix p 
   hasDeltaDerivAt_pi.2 fun i ↦ (h.mul_const (Matrix.of fun i (_ : Unit) ↦ x i) ht) i ()
 
 /-- The function `t ↦ Φ_A(t₀, σ(t)) B(t)`. -/
-noncomputable def ctrlKernel (T : TimeScale) (A : ℝ → Matrix n n 𝕂) (B : ℝ → Matrix n m 𝕂) (t₀ t : ℝ) :
+noncomputable def ctrlKernel (T : TimeScale) (A : ℝ → Matrix n n 𝕂) (B : ℝ → Matrix n m 𝕂)
+    (t₀ t : ℝ) :
     Matrix n m 𝕂 := mExp T A t₀ (T.σ t) * B t
 
 /-- The controllability Gramian `G_C(t₀, t_f)`. -/
@@ -221,7 +222,8 @@ theorem gram_posSemidef {W : ℝ → Matrix p n 𝕂} (hW : T.IsRdContinuous W) 
     deltaIntegral_re hrd2 ha hb]
   have := T.deltaIntegral_mono (isRdContinuous_const T (0 : ℝ))
     (hrd2.comp_continuous RCLike.continuous_re) ha hb hab (fun t _ ↦
-      (RCLike.nonneg_iff.1 ((Matrix.posSemidef_conjTranspose_mul_self (W t)).dotProduct_mulVec_nonneg x)).1)
+      (RCLike.nonneg_iff.1
+      ((Matrix.posSemidef_conjTranspose_mul_self (W t)).dotProduct_mulVec_nonneg x)).1)
   simpa [T.deltaIntegral_const ha hb] using this
 
 theorem ctrlGramian_posSemidef (hA : IsMRegressive T A) (hB : T.IsRdContinuous B) (h₀ : t₀ ∈ T)

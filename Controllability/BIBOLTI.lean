@@ -131,7 +131,8 @@ theorem isBIBO_step {ε : ℝ} (hε : 0 < ε) (hR : T.IsPosRegressive (fun _ ↦
   rw [mul_assoc, pi_norm_le_iff_of_nonneg (by have := nrm_nonneg (P * B); positivity)]
   intro i
   have hg : T.IsRdContinuous (fun s ↦ Q *ᵥ x s + (P * B) *ᵥ u s) :=
-    (rdMulVec (isRdContinuous_const T Q) (IsVSolution.rd hx)).add (rdMulVec (isRdContinuous_const T _) hu)
+    (rdMulVec (isRdContinuous_const T Q) (IsVSolution.rd hx)).add
+      (rdMulVec (isRdContinuous_const T _) hu)
   refine norm_le_of_hasDeltaDerivAt hε hR (u := fun s ↦ (P *ᵥ x s) i) (isRdContinuous_pi.1 hg i)
     (fun s hs ↦ ?_) h₀ (by simp [hx0]) (fun s hs h₀s ↦ ?_) t ht h₀t
   · have := hasDeltaDerivAt_pi.1 (IsVSolution.hasDeltaDerivAt_mulVec hx P hs) i
@@ -318,7 +319,8 @@ theorem isBIBO_of_ctrl (hA : IsMRegressive T (fun _ ↦ A))
       (fun s ↦ ∑ k : Fin (Fintype.card n), A ^ (k : ℕ) *ᵥ X k s) := by
     intro s hs
     have h1 := hasDeltaDerivAt_finset_sum Finset.univ
-      (fun (k : Fin (Fintype.card n)) _ ↦ IsVSolution.hasDeltaDerivAt_mulVec (hX k).1 (A ^ (k : ℕ)) hs)
+      (fun (k : Fin (Fintype.card n)) _ ↦
+        IsVSolution.hasDeltaDerivAt_mulVec (hX k).1 (A ^ (k : ℕ)) hs)
     convert h1 using 1
     rw [Finset.sum_add_distrib, ← hdecomp, Matrix.mulVec_sum]
     congr 1

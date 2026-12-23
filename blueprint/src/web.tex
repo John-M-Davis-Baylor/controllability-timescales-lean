@@ -1,0 +1,26 @@
+\documentclass{report}
+
+\usepackage{amssymb, amsthm, amsmath}
+\usepackage{hyperref}
+\usepackage[showmore, dep_graph]{blueprint}
+
+\input{macros/common}
+\input{macros/web}
+
+\home{https://john-m-davis-baylor.github.io/controllability-timescales-lean}
+\github{https://github.com/John-M-Davis-Baylor/controllability-timescales-lean}
+\dochome{https://john-m-davis-baylor.github.io/controllability-timescales-lean/docs}
+
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Controllability, Observability, Realizability, and Stability of Dynamic Linear Systems --- Lean 4 Blueprint}
+\author{John M. Davis}
+
+\begin{document}
+\maketitle
+\input{content}
+\end{document}

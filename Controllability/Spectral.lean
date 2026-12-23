@@ -14,8 +14,8 @@ import Controllability.RealizationLTI
 * `Controllability.IsUESScalar T l`: the scalar equation `x^Δ = l x` is uniformly exponentially
   stable.
 * `Controllability.unifStabSet T`: the regressive `l` for which the average of
-  `lim_{s ↘ μ(t)} log |1 + s l| / s` over `[t₀, t]` is at most `-c < 0` as soon as `t - t₀ ≥ R`, with
-  `c` and `R` independent of `t₀`.
+  `lim_{s ↘ μ(t)} log |1 + s l| / s` over `[t₀, t]` is at most `-c < 0` as soon as `t - t₀ ≥ R`,
+  with `c` and `R` independent of `t₀`.
 * `Controllability.stabSet T`: the regressive set of exponential stability `S(T)` of the paper.
 
 ## Main statements
@@ -379,7 +379,8 @@ theorem exists_minimal {A : Matrix n n 𝕂} {B : Matrix n m 𝕂} {C : Matrix p
     obtain ⟨C', A', B', h1, h2⟩ := exists_reduced (C := C) (B := B) hA
     exact ⟨_, C', A', B', h1, h2⟩
   obtain ⟨C', A', B', h1, h2⟩ := Nat.find_spec hex
-  refine ⟨Nat.find hex, C', A', B', h1, h2, (isMinimalLTI_iff_rank h1).1 fun k C'' A'' B'' h3 h4 ↦ ?_⟩
+  refine ⟨Nat.find hex, C', A', B', h1, h2,
+    (isMinimalLTI_iff_rank h1).1 fun k C'' A'' B'' h3 h4 ↦ ?_⟩
   rw [Fintype.card_fin]
   exact Nat.find_min' hex ⟨C'', A'', B'', h3, h4.trans h2⟩
 

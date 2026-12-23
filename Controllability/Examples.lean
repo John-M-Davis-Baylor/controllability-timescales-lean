@@ -175,7 +175,8 @@ theorem example_4_3 (hT : UnboundedAbove T) (h0 : (0 : ℝ) ∈ T) (hμ : ∀ t 
       T.IsRdContinuous (fun t ↦ f t • (1 : Matrix (Fin 1) (Fin 1) ℝ)) := fun hf ↦
     hf.comp_continuous (show Continuous fun r : ℝ ↦ r • (1 : Matrix (Fin 1) (Fin 1) ℝ) by fun_prop)
   refine ⟨⟨?_, fun M ↦ ?_, ?_⟩, ?_, ?_⟩
-  · refine isRealization_of_factor (hsm (rd_deltaExpReal hR h0)) (hsm (rd_deltaExpReal_second hR h0))
+  · refine isRealization_of_factor (hsm (rd_deltaExpReal hR h0))
+      (hsm (rd_deltaExpReal_second hR h0))
       fun t ht s hs ↦ ?_
     rw [Matrix.smul_mul, Matrix.one_mul, smul_smul,
       T.deltaExpReal_mul_deltaExpReal hreg ht h0 (T.sigma_mem hs), exG]

@@ -24,9 +24,9 @@ import TimeScales.Systems.SelfAdjoint.Basic
 
 ## Differences from the printed statements
 
-The paper allows any `t_c ∈ [t₀, t_f)`. The proof differentiates an identity on `[t₀, t_f)` up to `q`
-times at `t_c`, which needs the points `t_c, σ(t_c), …, σ^q(t_c)` to lie in `[t₀, t_f)`. We assume
-`σ^q(t_c) < t_f`. Without it both theorems fail, see
+The paper allows any `t_c ∈ [t₀, t_f)`. The proof differentiates an identity on `[t₀, t_f)` up to
+`q` times at `t_c`, which needs the points `t_c, σ(t_c), …, σ^q(t_c)` to lie in `[t₀, t_f)`. We
+assume `σ^q(t_c) < t_f`. Without it both theorems fail, see
 `Controllability.Counterexamples.theorem_2_4_false`. The condition is automatic when `t_c` is
 right-dense, so in particular on `ℝ`.
 
@@ -100,7 +100,8 @@ theorem hasMDerivAt_ctrlSeq (hA : IsMRegressive T A) {c t : ℝ} (hc : c ∈ T) 
       (by filter_upwards [self_mem_nhdsWithin] with s hs; rw [mExp_sigma_right hA hc hs])
       (by rw [mExp_sigma_right hA hc hσ])
   convert h3 using 1
-  simp only [ctrlSeq, Matrix.mul_sub, Matrix.mul_add, Matrix.add_mul, Matrix.neg_mul, Matrix.mul_neg,
+  simp only [ctrlSeq, Matrix.mul_sub, Matrix.mul_add, Matrix.add_mul, Matrix.neg_mul,
+    Matrix.mul_neg,
     ← Matrix.mul_assoc]
   abel
 
