@@ -1,0 +1,19 @@
+name = "controllability-timescales"
+version = "0.1.0"
+keywords = ["math", "time-scales", "control-theory", "linear-systems"]
+defaultTargets = ["Controllability"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+weak.linter.unusedSectionVars = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "TimeScales"
+git = "https://github.com/timescales-lean/TimeScales.git"
+rev = "v0.5.0"
+
+[[lean_lib]]
+name = "Controllability"

@@ -1,0 +1,16 @@
+/.lake
+/blueprint/web
+/blueprint/print
+/_site
+docbuild/.lake/
+*.aux
+*.paux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+.DS_Store
+# Manuscripts and journal text stay out of this repository.
+/paper
+*.pdf
