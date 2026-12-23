@@ -116,18 +116,6 @@ theorem hasMDerivAt_obsSeq [Fintype p] (hA : IsMRegressive T A) {c t : ℝ} (hc 
   convert h using 1
   simp only [obsSeq, Matrix.add_mul, Matrix.mul_assoc]
 
-/-- Coordinates of `x M(t)`. -/
-theorem _root_.TimeScale.Systems.HasMDerivAt.const_vecMul {F : ℝ → Matrix n m 𝕂}
-    {F' : Matrix n m 𝕂} {t : ℝ} (h : HasMDerivAt T F F' t) (ht : t ∈ T) (x : n → 𝕂) :
-    T.HasDeltaDerivAt (fun s ↦ x ᵥ* F s) (x ᵥ* F') t :=
-  hasDeltaDerivAt_pi.2 fun j ↦ (h.const_mul (Matrix.of fun (_ : Unit) i ↦ x i) ht) () j
-
-/-- Coordinates of `M(t) x`. -/
-theorem _root_.TimeScale.Systems.HasMDerivAt.mulVec_const {F : ℝ → Matrix p n 𝕂}
-    {F' : Matrix p n 𝕂} {t : ℝ} (h : HasMDerivAt T F F' t) (ht : t ∈ T) (x : n → 𝕂) :
-    T.HasDeltaDerivAt (fun s ↦ F s *ᵥ x) (F' *ᵥ x) t :=
-  hasDeltaDerivAt_pi.2 fun i ↦ (h.mul_const (Matrix.of fun i (_ : Unit) ↦ x i) ht) i ()
-
 /-! ### The rank theorems, assuming that the sequences are differentiable -/
 
 /-- **Theorem 2.4** in the form that the proof uses: `K_0, …, K_{q-1}` are `Δ`-differentiable on

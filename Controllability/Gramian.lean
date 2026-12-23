@@ -31,6 +31,18 @@ variable {n m p : Type*} [Fintype n] [DecidableEq n] [Fintype m] [Fintype p]
 variable {T : TimeScale} {A : ℝ → Matrix n n 𝕂} {B : ℝ → Matrix n m 𝕂} {C : ℝ → Matrix p n 𝕂}
 variable {t₀ tf : ℝ}
 
+/-- Coordinates of `x M(t)`. -/
+theorem _root_.TimeScale.Systems.HasMDerivAt.const_vecMul {F : ℝ → Matrix n m 𝕂}
+    {F' : Matrix n m 𝕂} {t : ℝ} (h : HasMDerivAt T F F' t) (ht : t ∈ T) (x : n → 𝕂) :
+    T.HasDeltaDerivAt (fun s ↦ x ᵥ* F s) (x ᵥ* F') t :=
+  hasDeltaDerivAt_pi.2 fun j ↦ (h.const_mul (Matrix.of fun (_ : Unit) i ↦ x i) ht) () j
+
+/-- Coordinates of `M(t) x`. -/
+theorem _root_.TimeScale.Systems.HasMDerivAt.mulVec_const {F : ℝ → Matrix p n 𝕂}
+    {F' : Matrix p n 𝕂} {t : ℝ} (h : HasMDerivAt T F F' t) (ht : t ∈ T) (x : n → 𝕂) :
+    T.HasDeltaDerivAt (fun s ↦ F s *ᵥ x) (F' *ᵥ x) t :=
+  hasDeltaDerivAt_pi.2 fun i ↦ (h.mul_const (Matrix.of fun i (_ : Unit) ↦ x i) ht) i ()
+
 /-- The function `t ↦ Φ_A(t₀, σ(t)) B(t)`. -/
 noncomputable def ctrlKernel (T : TimeScale) (A : ℝ → Matrix n n 𝕂) (B : ℝ → Matrix n m 𝕂) (t₀ t : ℝ) :
     Matrix n m 𝕂 := mExp T A t₀ (T.σ t) * B t
