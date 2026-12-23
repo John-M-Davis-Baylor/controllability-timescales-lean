@@ -50,8 +50,8 @@ theorem response_eq (hA : IsMRegressive T A) (hB : T.IsRdContinuous B) {t₀ t :
     (hx : IsVSolution T A (fun t ↦ B t *ᵥ u t) x) (hx0 : x t₀ = 0) :
     C t *ᵥ x t = T.deltaIntegral (fun s ↦ (C t * mExp T A t (T.σ s) * B s) *ᵥ u s) t₀ t := by
   have hBu := rdMulVec hB hu
-  rw [eq_variationOfConstants hA hBu h₀ hx t ht, hx0, Systems.variationOfConstants, Matrix.mulVec_zero,
-    zero_add]
+  rw [eq_variationOfConstants hA hBu h₀ hx t ht, hx0, Systems.variationOfConstants,
+    Matrix.mulVec_zero, zero_add]
   have hrd : T.IsRdContinuous (fun τ ↦ mExp T A t (T.σ τ) *ᵥ (B τ *ᵥ u τ)) :=
     rdMulVec (rd_mExp_sigma hA ht) hBu
   ext i
@@ -68,6 +68,80 @@ theorem rd_kernel (hA : IsMRegressive T A) (hB : T.IsRdContinuous B) {t : ℝ} (
     (M : Matrix p n 𝕂) : T.IsRdContinuous (fun s ↦ M * mExp T A t (T.σ s) * B s) :=
   rdMul (rdMul (isRdContinuous_const T M) (rd_mExp_sigma hA ht)) hB
 
+/-- If `‖∫_τ^t G(s) u(s) Δs‖ ≤ η` for all inputs with `‖u‖ ≤ 1`, then `∫_τ^t ‖G(s)‖ Δs` is at most
+`η` times the number of entries of `G`. -/
+theorem integral_nrm_le_of_forall_input {G : ℝ → Matrix p m 𝕂} (hG : T.IsRdContinuous G) {τ t : ℝ}
+    (hτ : τ ∈ T) (ht : t ∈ T) (hτt : τ ≤ t) {η : ℝ}
+    (h : ∀ u : ℝ → m → 𝕂, T.IsRdContinuous u → (∀ s, ‖u s‖ ≤ 1) →
+      ‖T.deltaIntegral (fun s ↦ G s *ᵥ u s) τ t‖ ≤ η) :
+    T.deltaIntegral (fun s ↦ nrm (G s)) τ t ≤ ∑ _i : p, ∑ _j : m, η := by
+  classical
+  have hent : ∀ i j, T.deltaIntegral (fun s ↦ ‖G s i j‖) τ t ≤ η := by
+    intro i j
+    set g : ℝ → 𝕂 := fun s ↦ G s i j with hg
+    have hgrd : T.IsRdContinuous g := hG.entry i j
+    refine le_of_forall_pos_le_add fun δ hδ ↦ ?_
+    obtain ⟨ε, hε, hεδ⟩ : ∃ ε > 0, ε * (t - τ) ≤ δ := by
+      refine ⟨δ / (t - τ + 1), by have := sub_nonneg.2 hτt; positivity, ?_⟩
+      rw [div_mul_eq_mul_div, div_le_iff₀ (by linarith)]
+      nlinarith
+    have hφ : Continuous (fun z : 𝕂 ↦ star z * (((‖z‖ + ε)⁻¹ : ℝ) : 𝕂)) :=
+      continuous_star.mul (RCLike.continuous_ofReal.comp
+        ((continuous_norm.add continuous_const).inv₀ fun z ↦
+          (add_pos_of_nonneg_of_pos (norm_nonneg z) hε).ne'))
+    let c : ℝ → 𝕂 := fun s ↦ star (g s) * (((‖g s‖ + ε)⁻¹ : ℝ) : 𝕂)
+    have hc : T.IsRdContinuous c := hgrd.comp_continuous hφ
+    let u : ℝ → m → 𝕂 := fun s ↦ Pi.single j (c s)
+    have hu : T.IsRdContinuous u := isRdContinuous_pi.2 fun k ↦ by
+      by_cases hk : k = j
+      · subst hk; simpa [u] using hc
+      · simpa [u, Pi.single_eq_of_ne hk] using isRdContinuous_const T (0 : 𝕂)
+    have hu1 : ∀ s, ‖u s‖ ≤ 1 := by
+      intro s
+      have h1 : ‖c s‖ ≤ 1 := by
+        have h2 : 0 < ‖g s‖ + ε := by positivity
+        rw [norm_mul, norm_star, RCLike.norm_ofReal, abs_of_pos (inv_pos.2 h2),
+          ← div_eq_mul_inv, div_le_one h2]
+        linarith
+      rw [Pi.norm_single]; exact h1
+    have h3 := h u hu hu1
+    have h4 := (norm_le_pi_norm _ i).trans h3
+    rw [deltaIntegral_apply (rdMulVec hG hu) hτ ht] at h4
+    have h5 : ∀ s, (G s *ᵥ u s) i =
+        ((‖g s‖ ^ 2 * (‖g s‖ + ε)⁻¹ : ℝ) : 𝕂) := by
+      intro s
+      rw [Matrix.mulVec_single]
+      simp only [Pi.smul_apply, Matrix.col_apply, MulOpposite.smul_eq_mul_unop,
+        MulOpposite.unop_op]
+      change g s * (star (g s) * _) = _
+      rw [← mul_assoc, RCLike.star_def, RCLike.mul_conj]
+      push_cast; ring
+    simp only [h5] at h4
+    have hrd2 : T.IsRdContinuous (fun s ↦ ((‖g s‖ ^ 2 * (‖g s‖ + ε)⁻¹ : ℝ))) :=
+      hgrd.comp_continuous (show Continuous fun z : 𝕂 ↦ ‖z‖ ^ 2 * (‖z‖ + ε)⁻¹ from
+        (continuous_norm.pow 2).mul
+        ((continuous_norm.add continuous_const).inv₀ fun z ↦
+          (add_pos_of_nonneg_of_pos (norm_nonneg z) hε).ne'))
+    have h6 := (RCLike.re_le_norm _).trans h4
+    rw [deltaIntegral_re (hrd2.comp_continuous RCLike.continuous_ofReal) hτ ht] at h6
+    simp only [RCLike.ofReal_re] at h6
+    have h7 := T.deltaIntegral_mono (hgrd.norm.sub (isRdContinuous_const T ε)) hrd2 hτ ht hτt
+      fun s _ ↦ by
+        have h2 : 0 < ‖g s‖ + ε := by positivity
+        rw [← div_eq_mul_inv, le_div_iff₀ h2]
+        nlinarith [sq_nonneg ε]
+    rw [T.deltaIntegral_sub hgrd.norm (isRdContinuous_const T ε) hτ ht,
+      T.deltaIntegral_const hτ ht, smul_eq_mul] at h7
+    linarith
+  have hent2 : ∀ i j, T.IsRdContinuous fun s ↦ ‖G s i j‖ :=
+    fun i j ↦ (hG.entry i j).norm
+  refine (T.deltaIntegral_mono (rd_nrm hG) (isRdContinuous_finset_sum _ fun i _ ↦
+    isRdContinuous_finset_sum _ fun j _ ↦ hent2 i j) hτ ht hτt fun s _ ↦ nrm_le_sum _).trans ?_
+  rw [deltaIntegral_finset_sum _ (fun i _ ↦ isRdContinuous_finset_sum _ fun j _ ↦ hent2 i j) hτ ht]
+  refine Finset.sum_le_sum fun i _ ↦ ?_
+  rw [deltaIntegral_finset_sum _ (fun j _ ↦ hent2 i j) hτ ht]
+  exact Finset.sum_le_sum fun j _ ↦ hent i j
+
 /-- **Theorem 5.6.** The system is uniformly BIBO stable iff there is `ρ` with
 `∫_τ^t ‖G(t, σ(s))‖ Δs ≤ ρ` for all `τ ≤ t`, where `G(t, σ(s)) = C(t) Φ_A(t, σ(s)) B(s)`. -/
 theorem theorem_5_6 (hA : IsMRegressive T A) (hB : T.IsRdContinuous B) :
@@ -77,73 +151,10 @@ theorem theorem_5_6 (hA : IsMRegressive T A) (hB : T.IsRdContinuous B) :
   constructor
   · rintro ⟨η, hη, h⟩
     refine ⟨∑ _i : p, ∑ _j : m, η, fun τ hτ t ht hτt ↦ ?_⟩
-    have hG := rd_kernel hA hB ht (C t)
-    have hent : ∀ i j, T.deltaIntegral (fun s ↦ ‖(C t * mExp T A t (T.σ s) * B s) i j‖) τ t ≤ η := by
-      intro i j
-      set g : ℝ → 𝕂 := fun s ↦ (C t * mExp T A t (T.σ s) * B s) i j with hg
-      have hgrd : T.IsRdContinuous g := hG.entry i j
-      refine le_of_forall_pos_le_add fun δ hδ ↦ ?_
-      obtain ⟨ε, hε, hεδ⟩ : ∃ ε > 0, ε * (t - τ) ≤ δ := by
-        refine ⟨δ / (t - τ + 1), by have := sub_nonneg.2 hτt; positivity, ?_⟩
-        rw [div_mul_eq_mul_div, div_le_iff₀ (by linarith)]
-        nlinarith
-      have hφ : Continuous (fun z : 𝕂 ↦ star z * (((‖z‖ + ε)⁻¹ : ℝ) : 𝕂)) :=
-        continuous_star.mul (RCLike.continuous_ofReal.comp
-          ((continuous_norm.add continuous_const).inv₀ fun z ↦
-            (add_pos_of_nonneg_of_pos (norm_nonneg z) hε).ne'))
-      let c : ℝ → 𝕂 := fun s ↦ star (g s) * (((‖g s‖ + ε)⁻¹ : ℝ) : 𝕂)
-      have hc : T.IsRdContinuous c := hgrd.comp_continuous hφ
-      let u : ℝ → m → 𝕂 := fun s ↦ Pi.single j (c s)
-      have hu : T.IsRdContinuous u := isRdContinuous_pi.2 fun k ↦ by
-        by_cases hk : k = j
-        · subst hk; simpa [u] using hc
-        · simpa [u, Pi.single_eq_of_ne hk] using isRdContinuous_const T (0 : 𝕂)
-      have hu1 : ∀ s, ‖u s‖ ≤ 1 := by
-        intro s
-        have h1 : ‖c s‖ ≤ 1 := by
-          have h2 : 0 < ‖g s‖ + ε := by positivity
-          rw [norm_mul, norm_star, RCLike.norm_ofReal, abs_of_pos (inv_pos.2 h2),
-            ← div_eq_mul_inv, div_le_one h2]
-          linarith
-        rw [Pi.norm_single]; exact h1
-      obtain ⟨hx, hx0⟩ := variationOfConstants_isVSolution hA (rdMulVec hB hu) hτ (0 : n → 𝕂)
-      have h3 := h τ hτ u hu _ hx hx0 1 (fun s _ _ ↦ hu1 s) t ht hτt
-      rw [response_eq hA hB hτ ht hu hx hx0, mul_one] at h3
-      have h4 := (norm_le_pi_norm _ i).trans h3
-      rw [deltaIntegral_apply (rdMulVec hG hu) hτ ht] at h4
-      have h5 : ∀ s, ((C t * mExp T A t (T.σ s) * B s) *ᵥ u s) i =
-          ((‖g s‖ ^ 2 * (‖g s‖ + ε)⁻¹ : ℝ) : 𝕂) := by
-        intro s
-        rw [Matrix.mulVec_single]
-        simp only [Pi.smul_apply, Matrix.col_apply, MulOpposite.smul_eq_mul_unop,
-          MulOpposite.unop_op]
-        change g s * (star (g s) * _) = _
-        rw [← mul_assoc, RCLike.star_def, RCLike.mul_conj]
-        push_cast; ring
-      simp only [h5] at h4
-      have hrd2 : T.IsRdContinuous (fun s ↦ ((‖g s‖ ^ 2 * (‖g s‖ + ε)⁻¹ : ℝ))) :=
-        hgrd.comp_continuous (show Continuous fun z : 𝕂 ↦ ‖z‖ ^ 2 * (‖z‖ + ε)⁻¹ from (continuous_norm.pow 2).mul
-          ((continuous_norm.add continuous_const).inv₀ fun z ↦
-            (add_pos_of_nonneg_of_pos (norm_nonneg z) hε).ne'))
-      have h6 := (RCLike.re_le_norm _).trans h4
-      rw [deltaIntegral_re (hrd2.comp_continuous RCLike.continuous_ofReal) hτ ht] at h6
-      simp only [RCLike.ofReal_re] at h6
-      have h7 := T.deltaIntegral_mono (hgrd.norm.sub (isRdContinuous_const T ε)) hrd2 hτ ht hτt
-        fun s _ ↦ by
-          have h2 : 0 < ‖g s‖ + ε := by positivity
-          rw [← div_eq_mul_inv, le_div_iff₀ h2]
-          nlinarith [sq_nonneg ε]
-      rw [T.deltaIntegral_sub hgrd.norm (isRdContinuous_const T ε) hτ ht,
-        T.deltaIntegral_const hτ ht, smul_eq_mul] at h7
-      linarith
-    have hent2 : ∀ i j, T.IsRdContinuous fun s ↦ ‖(C t * mExp T A t (T.σ s) * B s) i j‖ :=
-      fun i j ↦ (hG.entry i j).norm
-    refine (T.deltaIntegral_mono (rd_nrm hG) (isRdContinuous_finset_sum _ fun i _ ↦
-      isRdContinuous_finset_sum _ fun j _ ↦ hent2 i j) hτ ht hτt fun s _ ↦ nrm_le_sum _).trans ?_
-    rw [deltaIntegral_finset_sum _ (fun i _ ↦ isRdContinuous_finset_sum _ fun j _ ↦ hent2 i j) hτ ht]
-    refine Finset.sum_le_sum fun i _ ↦ ?_
-    rw [deltaIntegral_finset_sum _ (fun j _ ↦ hent2 i j) hτ ht]
-    exact Finset.sum_le_sum fun j _ ↦ hent i j
+    refine integral_nrm_le_of_forall_input (rd_kernel hA hB ht (C t)) hτ ht hτt fun u hu hu1 ↦ ?_
+    obtain ⟨hx, hx0⟩ := variationOfConstants_isVSolution hA (rdMulVec hB hu) hτ (0 : n → 𝕂)
+    have h3 := h τ hτ u hu _ hx hx0 1 (fun s _ _ ↦ hu1 s) t ht hτt
+    rwa [response_eq hA hB hτ ht hu hx hx0, mul_one] at h3
   · rintro ⟨ρ, h⟩
     refine ⟨max ρ 0, le_max_right _ _, fun t₀ h₀ u hu x hx hx0 M hM t ht h₀t ↦ ?_⟩
     have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM t₀ h₀ le_rfl)
