@@ -4,7 +4,8 @@ on:
   push:
     branches: [main, master]
   pull_request:
-  workflow_dispatch:
+  # No workflow_dispatch: docgen-action builds the API docs only on push, so a manual run
+  # would deploy a site without them.
 
 permissions:
   contents: read
