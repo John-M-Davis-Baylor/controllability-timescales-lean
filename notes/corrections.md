@@ -10,7 +10,7 @@ Statements were changed only where they are false, or where a hypothesis is need
 | --- | --- | --- | --- |
 | Theorem 2.4 | Assume $\sigma^q(t_c)<t_f$, not only $t_c<t_f$. | The proof differentiates an identity on $[t_0,t_f)$ up to $q$ times at $t_c$. On $\mathbb Z$ with $t_c=t_0=t_f-1$ the rank condition does not give controllability. | `theorem_2_4`, `theorem_2_4_false` |
 | Theorem 3.4 | The same. | The same, with outputs. | `theorem_3_4`, `theorem_3_4_false` |
-| Theorems 2.4, 3.4 | $\mu$ and $A$ are $q$ times differentiable, not $q-1$ times. Continuity of the derivatives is not needed. | $K_q$ contains $q$ derivatives of $\mu$ and $A$. | `theorem_2_4`, `theorem_3_4` |
+| Theorem 2.4 | $\mu$ and $A$ are $q$ times differentiable, not $q-1$ times. Continuity of the derivatives is not needed. In Theorem 3.4 the printed $q-1$ is enough, because $L_q$ contains only $q-1$ derivatives of $\mu$ and $A$; the formal version assumes $q$. | $K_q$ contains $q$ derivatives of $\mu$ and $A$. | `theorem_2_4`, `theorem_3_4` |
 | Lemma 2.6, Theorem 2.7 | Assume $\sigma^{n-1}(t_0)<t_f$. The rank condition is necessary on every interval. | On $\mathbb Z$ this is the usual requirement of at least $n$ steps. | `lemma_2_6`, `theorem_2_7`, `theorem_2_7_false` |
 | Theorem 3.5 | The same. The observability matrix is $np\times n$. | The same. | `theorem_3_5`, `theorem_3_5_false` |
 | Theorems 2.10, 2.11, 3.8, 3.9, 4.6 | The same condition on $[t_0,t_f]$. In 4.6, minimality is among time invariant realizations. | They use Theorems 2.7 and 3.5. | `theorem_2_10`, `theorem_2_11`, `theorem_3_8`, `theorem_3_9`, `theorem_4_6` |
@@ -42,3 +42,10 @@ Statements were changed only where they are false, or where a hypothesis is need
 - Theorem 5.7: the constants are $\alpha$ and $\beta$, not $\beta$ and $\gamma$. We assume bounded graininess, which also makes Definitions 5.1 and 5.3 equivalent.
 - Theorems 5.4 and 5.15: $S(\mathbb C)$ stands for $S(\mathbb T)$.
 - Examples 2.8, 3.6, 4.7: the system is regressive if $\mu\le4$ (`isMRegressive_exA`), and controllability needs $\sigma(t_0)<t_f$.
+- Theorem 2.10, proof: Theorem 2.9 does not cover $B=0$, which is immediate.
+- Theorem 3.4: the derivatives that define $L_j$ are taken in $t$, not in $s$.
+- Theorem 4.5, proof: $F(z)\to0$ does not make $F$ rational; use Cramer's rule. In the realization, $C$ is the block row $[P_0\ \cdots\ P_{r-1}]$ and the next to last block row of $A$ ends in $I_q$.
+- Theorem 5.6, proof: take $\rho=pm\eta$, since the norm of $G$ can exceed each entry.
+- Theorem 5.12, proof: $\eta=\beta$, since $\beta$ bounds $\int\lVert G\rVert$.
+- After (5.1): the polynomial bound on $f_j$ needs $1+\mu\lambda_k$ bounded away from $0$.
+- After Definition 5.3: DaCunha's definition is the stronger one.
