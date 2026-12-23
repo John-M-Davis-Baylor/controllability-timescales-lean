@@ -92,8 +92,9 @@ jobs:
           </html>
           HTML
 
+      # The API docs take hours and can only be published from a public repository.
       - name: Free disk space and add swap for doc-gen4
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && !github.event.repository.private
         run: |
           docker system prune -af || true
           df -h
@@ -123,7 +124,7 @@ jobs:
           free -h
 
       - name: Build doc-gen4 API documentation
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && !github.event.repository.private
         uses: leanprover-community/docgen-action@main
         with:
           api-docs: true
